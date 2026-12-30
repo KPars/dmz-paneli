@@ -1,0 +1,24 @@
+# v1.0 gibi bir etiket gönderilince exe'yi derler ve Releases sayfasına koyar
+name: yayinla
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt
+      - run: ./derle.ps1
+      - name: Releases sayfasına koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Move-Item "cikti/DMZ Paneli.exe" DMZ.Paneli.exe
+          gh release create $env:GITHUB_REF_NAME DMZ.Paneli.exe --title "DMZ Paneli $env:GITHUB_REF_NAME" --notes "DMZ.Paneli.exe dosyasını indir ve aç, kurulum gerekmez. Exe imzasız: Windows uyarırsa Ek bilgi, sonra Yine de çalıştır."

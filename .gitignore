@@ -1,0 +1,13 @@
+# derleme çıktısı (exe, Releases sayfasına konur)
+cikti/
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+
+# kişisel veri: ortak liste anahtarı ve panelin kayıtları depoya girmez
+site.json
+durum.json
+yayin.json
+*.log

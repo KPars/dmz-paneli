@@ -1,0 +1,617 @@
+{
+ "aile": [
+  {
+   "k": "si",
+   "ad": "Stash Item Upgrade",
+   "tr": "Eşya deposu",
+   "sev": [
+    {
+     "para": 10000,
+     "etki": "+18 eşya yeri",
+     "esya": [
+      [
+       "Rigid Synthetics",
+       10
+      ],
+      [
+       "Electronic Sensors",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 50000,
+     "etki": "+18 eşya yeri",
+     "esya": [
+      [
+       "Detonators",
+       20
+      ],
+      [
+       "Nylon Cloth",
+       10
+      ],
+      [
+       "Power Regulator",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 100000,
+     "etki": "+18 eşya yeri",
+     "esya": [
+      [
+       "Binding Catalyst",
+       20
+      ],
+      [
+       "Stock Rod",
+       20
+      ],
+      [
+       "Alloyed Plating",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 0,
+     "etki": "+18 eşya yeri",
+     "esya": [
+      [
+       "Gold Skull",
+       5
+      ],
+      [
+       "Alloyed Plating",
+       30
+      ],
+      [
+       "Turned Components",
+       30
+      ],
+      [
+       "Experimental Compounds",
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "sw",
+   "ad": "Stash Weapon Upgrade",
+   "tr": "Silah deposu",
+   "sev": [
+    {
+     "para": 50000,
+     "etki": "+6 silah yeri",
+     "esya": [
+      [
+       "Reactive Metals",
+       20
+      ],
+      [
+       "Stock Rod",
+       10
+      ],
+      [
+       "Comms Module",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 100000,
+     "etki": "+6 silah yeri",
+     "esya": [
+      [
+       "Structural Alloy",
+       20
+      ],
+      [
+       "High-Tenacity Fibers",
+       20
+      ],
+      [
+       "Turned Components",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 0,
+     "etki": "+6 silah yeri",
+     "esya": [
+      [
+       "Gold Bar",
+       5
+      ],
+      [
+       "Stabilized Reagents",
+       30
+      ],
+      [
+       "Volatile Explosives",
+       30
+      ],
+      [
+       "Nano-Structured Alloy",
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "gs",
+   "ad": "Gunsmith Upgrade",
+   "tr": "Gunsmith",
+   "sev": [
+    {
+     "para": 50000,
+     "etki": "Silah parçalarında %5 indirim",
+     "esya": [
+      [
+       "Reactive Metals",
+       20
+      ],
+      [
+       "CPU",
+       10
+      ],
+      [
+       "Power Regulator",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 100000,
+     "etki": "Silah parçalarında %5 indirim",
+     "esya": [
+      [
+       "Nitro Compounds",
+       20
+      ],
+      [
+       "Comms Module",
+       10
+      ],
+      [
+       "Military Composites",
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "vi",
+   "ad": "Vendor Item Upgrade",
+   "tr": "Satıcı",
+   "sev": [
+    {
+     "para": 0,
+     "etki": "Satıcıda yeni ürünler",
+     "esya": [
+      [
+       "Electronic Sensors",
+       20
+      ],
+      [
+       "CPU",
+       10
+      ],
+      [
+       "Printed Circuit Board",
+       10
+      ],
+      [
+       "Prototype RF Module",
+       2
+      ]
+     ]
+    },
+    {
+     "para": 0,
+     "etki": "Satıcıda yeni ürünler",
+     "esya": [
+      [
+       "Control Unit",
+       20
+      ],
+      [
+       "High-Tenacity Fibers",
+       10
+      ],
+      [
+       "Nylon Cloth",
+       10
+      ],
+      [
+       "Nano-Structured Alloy",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "dt",
+   "ad": "Dog Tag Case Upgrade",
+   "tr": "Künye çantası",
+   "sev": [
+    {
+     "para": 10000,
+     "etki": "+20 künye yeri",
+     "esya": [
+      [
+       "Rigid Synthetics",
+       10
+      ],
+      [
+       "Biomaterials",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 50000,
+     "etki": "+20 künye yeri",
+     "esya": [
+      [
+       "Detonators",
+       20
+      ],
+      [
+       "Nylon Cloth",
+       10
+      ],
+      [
+       "Power Regulator",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 100000,
+     "etki": "+20 künye yeri",
+     "esya": [
+      [
+       "Printed Circuit Board",
+       10
+      ],
+      [
+       "Structural Alloy",
+       10
+      ],
+      [
+       "Power Regulator",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 200000,
+     "etki": "+20 künye yeri",
+     "esya": [
+      [
+       "CPU",
+       20
+      ],
+      [
+       "Stabilized Reagents",
+       10
+      ],
+      [
+       "Experimental Compounds",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "mia",
+   "ad": "MIA Recovery Discount",
+   "tr": "MIA kurtarma",
+   "sev": [
+    {
+     "para": 0,
+     "etki": "Kurtarmada %5 indirim",
+     "esya": [
+      [
+       "Regional Combat Notes",
+       5
+      ],
+      [
+       "Control Unit",
+       10
+      ],
+      [
+       "Rigid Synthetics",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 0,
+     "etki": "Kurtarmada %5 indirim",
+     "esya": [
+      [
+       "Nuclear Program Files",
+       5
+      ],
+      [
+       "Degraded Execution Footage",
+       5
+      ],
+      [
+       "Binding Catalyst",
+       10
+      ],
+      [
+       "Nitro Compounds",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 0,
+     "etki": "Kurtarmada %5 indirim",
+     "esya": [
+      [
+       "W.M.D Manifest",
+       5
+      ],
+      [
+       "Foreign Intelligence Targets",
+       5
+      ],
+      [
+       "Power Regulator",
+       10
+      ],
+      [
+       "Comms Module",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 0,
+     "etki": "Kurtarmada %5 indirim",
+     "esya": [
+      [
+       "Sanctioned Assassination List",
+       5
+      ],
+      [
+       "Ballistic Fabric",
+       30
+      ],
+      [
+       "Nylon Laminate",
+       30
+      ],
+      [
+       "Prototype RF Module",
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "up",
+   "ad": "Uncommon Ingredient Printing",
+   "tr": "Yeşil malzeme basımı",
+   "sev": [
+    {
+     "para": 50000,
+     "etki": "Yeşil malzemeleri kendin basarsın",
+     "esya": [
+      [
+       "Biomaterials",
+       20
+      ],
+      [
+       "High-Tenacity Fibers",
+       10
+      ],
+      [
+       "Comms Module",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "ep",
+   "ad": "Epic Ingredient Printing",
+   "tr": "Mor malzeme basımı",
+   "sev": [
+    {
+     "para": 100000,
+     "etki": "Mor malzemeleri kendin basarsın",
+     "esya": [
+      [
+       "Binding Catalyst",
+       10
+      ],
+      [
+       "Printed Circuit Board",
+       10
+      ],
+      [
+       "Military Composites",
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "k": "bk",
+   "ad": "Bank Upgrade",
+   "tr": "Banka",
+   "sev": [
+    {
+     "para": 20000,
+     "etki": "Limit 250.000 $",
+     "esya": []
+    },
+    {
+     "para": 50000,
+     "etki": "Limit 500.000 $",
+     "esya": []
+    },
+    {
+     "para": 100000,
+     "etki": "Limit 1 milyon $",
+     "esya": [
+      [
+       "Infantry Invasion Plans",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 200000,
+     "etki": "Limit 2 milyon $",
+     "esya": [
+      [
+       "Ballistic Flight Logs",
+       5
+      ],
+      [
+       "Regional Combat Notes",
+       5
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 5 milyon $",
+     "esya": [
+      [
+       "Degraded Execution Footage",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 10 milyon $",
+     "esya": [
+      [
+       "Nuclear Program Files",
+       10
+      ],
+      [
+       "Encrypted Archive",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 25 milyon $",
+     "esya": [
+      [
+       "W.M.D Manifest",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 50 milyon $",
+     "esya": [
+      [
+       "Foreign Intelligence Targets",
+       10
+      ],
+      [
+       "Cipher Code Ledger",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 100 milyon $",
+     "esya": [
+      [
+       "Sanctioned Assassination List",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 250 milyon $",
+     "esya": [
+      [
+       "Gold Bar",
+       10
+      ]
+     ]
+    },
+    {
+     "para": 500000,
+     "etki": "Limit 500 milyon $",
+     "esya": [
+      [
+       "Gold Skull",
+       10
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "nadir": {
+  "Alloyed Plating": 3,
+  "Ballistic Fabric": 3,
+  "Ballistic Flight Logs": 1,
+  "Binding Catalyst": 2,
+  "Biomaterials": 1,
+  "CPU": 2,
+  "Cipher Code Ledger": 3,
+  "Comms Module": 3,
+  "Control Unit": 1,
+  "Degraded Execution Footage": 2,
+  "Detonators": 1,
+  "Electronic Sensors": 1,
+  "Encrypted Archive": 2,
+  "Experimental Compounds": 4,
+  "Foreign Intelligence Targets": 3,
+  "Gold Bar": 5,
+  "Gold Skull": 5,
+  "High-Tenacity Fibers": 2,
+  "Infantry Invasion Plans": 1,
+  "Military Composites": 4,
+  "Nano-Structured Alloy": 4,
+  "Nitro Compounds": 2,
+  "Nuclear Program Files": 2,
+  "Nylon Cloth": 2,
+  "Nylon Laminate": 3,
+  "Power Regulator": 3,
+  "Printed Circuit Board": 2,
+  "Prototype RF Module": 4,
+  "Reactive Metals": 1,
+  "Regional Combat Notes": 1,
+  "Rigid Synthetics": 1,
+  "Sanctioned Assassination List": 4,
+  "Stabilized Reagents": 3,
+  "Stock Rod": 2,
+  "Structural Alloy": 2,
+  "Turned Components": 3,
+  "Volatile Explosives": 3,
+  "W.M.D Manifest": 3
+ }
+}
