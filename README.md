@@ -9,7 +9,7 @@ Modern Warfare 4 **DMZ** için Windows uygulaması. Deponun ekran görüntüsün
 
 ## Kullanım
 
-1. [DMZ.Paneli.exe](https://github.com/KPars/dmz-paneli/releases/latest/download/DMZ.Paneli.exe) dosyasını indir ve aç. Kurulum gerekmez.
+1. [DMZ.Paneli.exe](https://github.com/KPars/dmz-paneli/raw/indir/DMZ.Paneli.exe) dosyasını indir ve aç. Kurulum gerekmez.
 2. "Tüm yükseltmeler" sekmesinde kendi seviyelerini seç.
 3. Oyunda depoyu aç, ekran görüntüsü al (`Win + Shift + S`, `Win + Print Screen` ya da `Win + Alt + Print Screen`). Panel görüntüyü kendisi yakalar. Resmi pencereye sürükleyebilir ya da `Ctrl + V` ile yapıştırabilirsin.
 
