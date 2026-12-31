@@ -3,6 +3,7 @@ import asyncio, json, re, sys, unicodedata
 from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageOps
 from winrt.windows.graphics.imaging import BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap
 from winrt.windows.media.ocr import OcrEngine
@@ -188,3 +189,154 @@ def _dene(im, par, olcek):
 def _icinde(a, b):
     """a'nın b içindeki en iyi eşleşmesi"""
     return max((_benzer(a, b[i:i + len(a)]) for i in range(max(1, len(b) - len(a) + 1))), default=0)
+
+
+# ---------------------------------------------------------------- yükseltme listesi (soldaki kartlar)
+_ANAHTAR = {"si": ("stash", "item"), "sw": ("stash", "weapon"), "gs": ("gunsmith",), "vi": ("vendor",), "dt": ("case",), "mia": ("recovery",), "up": ("uncommon",), "ep": ("epic",), "bk": ("bank",)}
+_AILE = {}
+for _t in TARIF.values():
+    _AILE[_t["aile"]] = (len(_t["aile_ad"].split()), max(_t["sev"], _AILE.get(_t["aile"], (0, 0))[1]))
+
+
+def _dizi(v):
+    """Doğru değerlerin kesintisiz aralıkları: [(baş, son)]"""
+    d = np.flatnonzero(np.diff(np.concatenate(([0], v.astype(np.int8), [0]))))
+    return list(zip(d[::2], d[1::2]))
+
+
+def _harfler(gri, h):
+    """Tek satırlık yazıyı harflere ayırır, I V X olanları tanır: [(baş, son, 'I'|'V'|'X'|None)], ölçü harf boyu"""
+    if gri.width < 3 or gri.height < 5:
+        return []
+    k = 40 / h
+    a = np.asarray(gri.resize((max(1, round(gri.width * k)), max(1, round(gri.height * k))), Image.LANCZOS), float)
+    dip, tepe = np.median(a), np.percentile(a, 99)
+    if tepe - dip < 35:
+        return []
+    m = a > dip + (tepe - dip) * .5
+    sat = [s for s in _dizi(m.sum(1) >= 3) if s[1] - s[0] > 20]
+    if not sat:
+        return []
+    u, v = max(sat, key=lambda s: s[1] - s[0])
+    m = m[u:v]
+    b = v - u
+    out = []
+    for x, y in _dizi(m.sum(0) >= 2):
+        g = m[:, x:y]
+        dolu = np.flatnonzero(g.any(1))
+        if y - x < 2 or dolu[-1] - dolu[0] < b * .75:
+            out.append((x / b, y / b, None))
+            continue
+        say = [[s for s in _dizi(g[int(b * p[0]):max(int(b * p[1]), int(b * p[0]) + 1)].mean(0) > .5) if s[1] - s[0] > 1] for p in ((.12, .24), (.44, .56), (.8, .92))]
+        n = [len(s) for s in say]
+        orta = sum(s[1] - s[0] for s in say[1]) / b
+        if n[1] == 1 and orta < .34 and n[0] <= 1 and n[2] <= 1 and y - x < b * .8:
+            c = "I"
+        elif n[0] == 2 and n[2] == 1 and y - x > b * .4:
+            c = "V"
+        elif n == [2, 1, 2] and y - x > b * .4:
+            c = "X"
+        else:
+            c = None
+        out.append((x / b, y / b, c))
+    return out
+
+
+def _roma(h):
+    t = "".join(c or "?" for _, _, c in h)
+    return ROMA.index(t) + 1 if t in ROMA else None
+
+
+def _kart_sev(yesil, mavi, x, y, h, kelime):
+    """Kartın seviyesi iki yerde yazar: başlığın sonunda ve simgenin köşesinde. Çelişirse None"""
+    har = _harfler(yesil.crop((round(x - .5 * h), round(y - .35 * h), round(x + 16.6 * h), round(y + 1.35 * h))), h)
+    gr = []
+    for q in har:
+        if gr and q[0] - gr[-1][-1][1] < .34:
+            gr[-1].append(q)
+        else:
+            gr.append([q])
+    a = _roma(gr[kelime]) if len(gr) > kelime else None
+    # Köşedeki rakam beyaz, simge altın renginde: mavi kanalda yalnızca rakam parlar
+    kose = _harfler(mavi.crop((round(x - 3.6 * h), round(y - 2.1 * h), round(x - .75 * h), round(y - .95 * h))), h * .74)
+    b = None
+    for i in range(len(kose)):                  # simge soldan taşabilir: sağdan başlayan geçerli rakam
+        b = _roma(kose[i:])
+        if b and (i == 0 or kose[i][0] - kose[i - 1][1] > .3):
+            break
+        b = None
+    return a if a and b in (None, a) else b if not a else None
+
+
+def _aile_bul(l):
+    """Bir yazı satırı hangi yükseltmenin adı?"""
+    kel = [_norm(k[0]) for k in l]
+    if any(_benzer(w[:7], s) >= .8 for w in kel for s in ("upgrade", "discoun", "ingredi")):
+        for a, ist in _ANAHTAR.items():
+            if all(any(_benzer(w, s) >= .75 for w in kel) for s in ist):
+                return a
+    return None
+
+
+def _turuncu(b, yazi):
+    if not b.size:
+        return 0
+    r, g, m = b[..., 0], b[..., 1], b[..., 2]
+    return ((r > .5 * yazi) & (r - m > .3 * yazi) & (r - g > .16 * yazi) & (r - g > .22 * r)).mean()
+
+
+def liste_oku(im):
+    """None: yükseltme listesi yok. Yoksa {'sev': {aile: yapılan son seviye}, 'biten': {aile}, 'okunamadi': [ad]}"""
+    if im.width < 250 or im.height < 250:
+        return None
+    im = im.convert("RGB")
+    par, yesil, mavi = _parlak(im), im.getchannel("G"), im.getchannel("B")
+    kart = {}
+    for o in (1.5, 2.0, 1.0) if im.height < 1600 else (1.0, 1.5):
+        o = min(o, 9000 / max(im.size))
+        for l in _ocr(ImageOps.invert(ImageOps.autocontrast(par, cutoff=1)).resize((round(im.width * o), round(im.height * o)), Image.LANCZOS)):
+            a = _aile_bul(l)
+            if a:
+                kart.setdefault(a, []).append((l[0][1] / o, min(k[2] for k in l) / o, sorted(k[4] for k in l)[len(l) // 2] / o))
+        if not kart:
+            return None                         # ilk okumada tek kart bile yoksa başka bir ekrandır
+    # Aynı sütunda, aynı boyda duranlar kartlardır; sağdaki büyük başlık değil
+    hep = [(x, h) for v in kart.values() for x, y, h in v]
+    x0, h0 = max(hep, key=lambda q: (sum(abs(q[0] - z[0]) < .6 * q[1] and abs(q[1] - z[1]) < .2 * q[1] for z in hep), -q[0]))
+    ayni = [q for q in hep if abs(q[0] - x0) < .6 * h0 and abs(q[1] - h0) < .2 * h0]
+    x0, h0 = (float(np.median([q[i] for q in ayni])) for i in (0, 1))
+    # İlk kelimesi okunmayan satır sağdan başlayabilir
+    yer = {a: [q[1] for q in v if abs(q[2] - h0) < .25 * h0 and -.8 * h0 < q[0] - x0 < 5 * h0] for a, v in kart.items()}
+    yer = {a: float(np.median(v)) for a, v in yer.items() if v}
+    # Kartlar eşit aralıkla dizilir (yazı boyunun ~6,7 katı): başka yazılar bu düzene uymaz
+    ys = sorted(yer.values())
+    ara = [(q - p, max(1, round((q - p) / h0 / 6.75))) for p, q in zip(ys, ys[1:])]
+    if len(ys) < 3 or not all(5.6 < d / n / h0 < 7.9 for d, n in ara):
+        return None
+    adim = float(np.median([d / n for d, n in ara]))
+    # Listenin kenarındaki soluk kartlar ilk okumada görünmez: yerleri belli, tek tek açıp bak
+    bos = [ys[0] - adim, ys[-1] + adim] + [p + adim * i for p, (_, n) in zip(ys, ara) for i in range(1, n)]
+    for y in bos:
+        if y < 0 or y + 1.4 * h0 > im.height or len(yer) == len(_ANAHTAR):
+            continue
+        for o in (29 / h0, 42 / h0, 22 / h0, 35 / h0):
+            b = yesil.crop((max(0, round(x0 - h0)), max(0, round(y - h0)), round(x0 + 16.6 * h0), round(y + 2 * h0)))
+            a = next(filter(None, map(_aile_bul, _ocr(ImageOps.invert(ImageOps.autocontrast(b, cutoff=(5, .5)).resize((round(b.width * o), round(b.height * o)), Image.LANCZOS))))), None)
+            if a and a not in yer:
+                yer[a] = y
+                break
+    sev, biten, yok = {}, set(), []
+    renk = np.asarray(im, float)
+    for a, y in sorted(yer.items(), key=lambda z: z[1]):
+        kelime, son = _AILE[a]
+        b = renk[max(0, round(y - 2.6 * h0)):round(y + 3.4 * h0), round(x0 + 12.8 * h0):round(x0 + 20.5 * h0)]
+        # Bitenin üstünde turuncu bir tik var. Ekran koyu da açık da olabilir: renk, yazının parlaklığına göre ölçülür
+        tik = _turuncu(b, np.percentile(renk[max(0, round(y)):round(y + h0), round(x0):round(x0 + 10 * h0)], 98)) > .03
+        n = 1 if son == 1 else _kart_sev(yesil, mavi, x0, y, h0, kelime)
+        if n is None or n > son:
+            yok.append(next(t["aile_ad"] for t in TARIF.values() if t["aile"] == a))
+            continue
+        sev[a] = n if tik else n - 1
+        if tik and n == son:
+            biten.add(a)
+    return {"sev": sev, "biten": biten, "okunamadi": yok} if sev else None

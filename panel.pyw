@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageGrab
 import tanima
 
-SURUM = "1.0"
+SURUM = "1.1"
 EV = Path(os.environ.get("DMZ_EV") or Path.home() / ".dmz_panel")
 EV.mkdir(parents=True, exist_ok=True)
 VERI = json.loads((KOK / "yukseltmeler.json").read_text(encoding="utf-8"))
@@ -50,7 +50,7 @@ class Durum:
         self.sev = {k: 0 for k in AILE}
         self.var = {}
         self.depo = None            # {'kutu': [...], 'okunan': n, 'esya': (dolu, kap), 't': zaman}
-        self.onceki = None          # son depo okumasından önceki hali (geri al)
+        self.onceki = None          # son okumadan önceki hali (geri al)
         self.sahne = None           # birleştirme için son taramanın satırları (diske yazılmaz)
         self.ses = True
         self.site = None            # {'ns':..., 'belge':..., 'adres':...} yalnızca liste sahibinde
@@ -227,37 +227,53 @@ def depo_yaz():
     D.depo = {"kutu": [kutu[a] for a in sira], "okunan": n, "esya": s["esya"], "t": int(time.time() * 1000), "tam": tamam, "gorulen": gor, "adetsiz": adetsiz, "taninmayan": bilinmeyen}
 
 
+def site_sev(k):
+    """Ortak listede bu yükseltmenin yalnızca sıradaki seviyesi görünsün"""
+    return {f"u_{k}{i + 1}": 1 if i == D.sev[k] else None for i in range(len(AILE[k]["sev"]))}
+
+
 def fob_isle(im):
-    """Geliştirme (3D Printer > Upgrades) ekranı: sayılar + hangi seviyede olduğun. None: o ekran değil"""
+    """3D Printer > Upgrades ekranı: soldaki listeden seviyeler, sağdaki tariften sayılar. None: o ekran değil"""
     try:
         import okuma
-        r = okuma.oku(im)
+        r, l = okuma.oku(im), okuma.liste_oku(im)
     except (ImportError, OSError, RuntimeError):
         return None
-    if not r:
+    if not r and not l:
         return None
-    yama, alt = {}, []
+    yama, alt, elle = {}, [], []
     with D.k:
-        for n, v in r["sayi"].items():
-            if D.var.get(n, 0) != v:
-                alt.append(f"{n}: {D.var.get(n, 0)} → {v}")
-            D.var[n] = v
-            yama["h_" + slug(n)] = v
-        if r["up"]:
-            k, i = re.match(r"([a-z]+)(\d+)", r["up"]).groups()
-            i = int(i)
-            if D.sev[k] != i - 1:
-                D.sev[k] = i - 1
-                alt.append(f"Sıradaki yükseltmen {up_ad(k, i - 1)} olarak işaretlendi")
-            yama["u_" + r["up"]] = 1
-            for j in range(1, i):
-                yama[f"u_{k}{j}"] = None
+        once = {"var": dict(D.var), "depo": D.depo, "sev": dict(D.sev)}
+        sev = dict(l["sev"]) if l else {}
+        if r:
+            for n, v in r["sayi"].items():
+                if D.var.get(n, 0) != v:
+                    alt.append(f"{n}: {D.var.get(n, 0)} → {v}")
+                D.var[n] = v
+                yama["h_" + slug(n)] = v
+            if r["up"]:
+                k, i = re.match(r"([a-z]+)(\d+)", r["up"]).groups()
+                sev[k] = int(i) - 1
+            elle += r["okunamadi"]
+        degisen = [k for k in AILE if k in sev and sev[k] != D.sev[k]]
+        for k in sev:
+            D.sev[k] = sev[k]
+            yama |= site_sev(k)
+        for k in degisen:
+            alt.append(f"{up_ad(k, sev[k])} sırada" if sev[k] < len(AILE[k]["sev"]) else f"{AILE[k]['ad']} bitti")
+        if degisen:
+            D.sahne = None                      # yükseltme malzeme harcar: eski depo görüntüsüyle birleştirme
+            D.onceki = once
         D.degisti()
-    if r["okunamadi"]:
-        alt.append("Okunamadı, elle gir: " + ", ".join(r["okunamadi"]))
-    D.soyle(f"{r['ad']} okundu", "eksik" if r["okunamadi"] else "tamam", alt or ["Sayılar zaten güncel"])
+    if l:
+        elle += [a for a in l["okunamadi"] if not (r and r["up"] and AILE[re.match("[a-z]+", r["up"])[0]]["ad"] == a)]
+    if elle:
+        alt.append("Okunamadı, elle gir: " + ", ".join(elle))
+    if degisen and not r:
+        alt.append("Malzeme sayıları için deponun da görüntüsünü al.")
+    D.soyle(f"{r['ad']} okundu" if r else "Yükseltme listesi okundu", "eksik" if elle else "tamam", alt or ["Her şey zaten güncel"])
     SITE.gonder(yama)
-    return not r["okunamadi"]
+    return not elle
 
 
 def bip(iyi):
@@ -297,7 +313,7 @@ class Isci(threading.Thread):
                 iyi = depo_isle(im, r) if r else fob_isle(im)
                 if iyi is None:
                     if elle:
-                        D.soyle("Bu görüntüde depo ya da yükseltme ekranı bulamadım", "hata", ["Depoyu ya da 3D Printer yükseltme ekranını kırpmadan, tam ekran al."])
+                        D.soyle("Bu görüntüde depo ya da yükseltme ekranı bulamadım", "hata", ["Deponun ya da 3D Printer yükseltme ekranının tamamını al."])
                         bip(None)
                     continue
                 bip(iyi)
@@ -519,9 +535,10 @@ def is_yap(b):
                     for c in (D.depo or {}).get("kutu", []):
                         if c["ad"] == n:
                             c["adet"] = D.var[n]
-            for i in range(eski, yeni):
-                yama[f"u_{k}{i + 1}"] = None
             D.sev[k] = yeni
+            yama |= site_sev(k)
+            if D.onceki and "sev" in D.onceki:   # liste okuması artık geri alınamaz, bu değişikliği de silerdi
+                D.onceki = None
             D.sahne = None
             D.degisti()
             SITE.gonder(yama)
@@ -533,7 +550,7 @@ def is_yap(b):
                 if c["ad"] in v:
                     c["adet"] = v[c["ad"]]
             D.degisti()
-            SITE.gonder({"h_" + slug(n): q for n, q in v.items()} | ({f"u_{b['k']}{D.sev[b['k']] + 1}": 1} if b.get("sitede") else {}))
+            SITE.gonder({"h_" + slug(n): q for n, q in v.items()} | site_sev(b["k"]))
         elif t == "adet" and b["ad"] in MALZEME:
             D.var[b["ad"]] = tam(b["adet"])
             for c in (D.depo or {}).get("kutu", []):
@@ -561,10 +578,14 @@ def is_yap(b):
                 if b["ad"] in MALZEME:
                     SITE.gonder({"h_" + slug(b["ad"]): D.var.get(b["ad"], 0)})
         elif t == "okuma_geri" and D.onceki:
-            eski = D.var
-            D.var, D.depo, D.sahne, D.onceki = D.onceki["var"], D.onceki["depo"], None, None
+            eski, o, yama = D.var, D.onceki, {}
+            D.var, D.depo, D.sahne, D.onceki = o["var"], o["depo"], None, None
+            for k, n in o.get("sev", {}).items():
+                if D.sev[k] != n:
+                    D.sev[k] = n
+                    yama |= site_sev(k)
             D.degisti()
-            SITE.gonder({"h_" + slug(n): D.var.get(n, 0) for n in MALZEME if D.var.get(n, 0) != eski.get(n, 0)})
+            SITE.gonder(yama | {"h_" + slug(n): D.var.get(n, 0) for n in MALZEME if D.var.get(n, 0) != eski.get(n, 0)})
         elif t == "ses":
             D.ses = bool(b["ac"])
             D.degisti()

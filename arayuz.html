@@ -107,7 +107,7 @@ e.map(([n,q,m])=>`<span class="mal${m?'':' tam'}" style="--c:var(--r${V.nadir[n]
 
 function ustCiz(){const f=V.aile.filter(f=>S.sev[f.k]<f.sev.length),top=V.aile.reduce((a,f)=>a+f.sev.length,0);
 let h=`<div class="bar"><div class="seg"><button data-gor="sira" aria-pressed="${gor==='sira'}">Sıradakiler (${f.length})</button><button data-gor="hepsi" aria-pressed="${gor==='hepsi'}">Tüm yükseltmeler (${top})</button></div><button class="ghost sag" data-topla="1">Sıradakilerin tüm eksiğini kopyala</button></div>`;
-if(gor==='sira'){if(!Object.values(S.sev).some(Boolean))h+=`<div class="not"><span>Daha önce yaptığın yükseltmeler varsa seviyeni bir kez seç, panel doğru yerden devam etsin.</span><button data-gor="hepsi">Seviyemi seç</button></div>`;
+if(gor==='sira'){if(!Object.values(S.sev).some(Boolean))h+=`<div class="not"><span>Daha önce yaptığın yükseltmeler varsa 3D Printer ekranındaki yükseltme listesinin görüntüsünü al, panel seviyelerini kendisi ayarlasın. İstersen elle de seçebilirsin.</span><button data-gor="hepsi">Elle seç</button></div>`;
 h+=f.length?`<div class="kart">${f.map(f=>kart(f.k,S.sev[f.k])).join('')}</div>`:'<p class="bitti">Bütün yükseltmeler tamam.</p>'}
 else h+=V.aile.map(f=>{const s=S.sev[f.k];return`<div class="aile"><h2>${esc(f.ad)}</h2><div class="sv" role="group" aria-label="${esc(f.ad)} seviyen"><span>Yaptığın son seviye:</span>${[0,...f.sev.map((_,i)=>i+1)].map(n=>`<button data-sev="${f.k}:${n}" aria-pressed="${s===n}">${n?(f.sev.length>1?R[n-1]:'Yaptım'):'Yok'}</button>`).join('')}</div></div>`+
 (s<f.sev.length?`<div class="kart">${f.sev.map((_,i)=>i>=s?kart(f.k,i):'').join('')}</div>`:'<p class="bitti">Hepsi tamam.</p>')}).join('');
@@ -147,7 +147,7 @@ else if(d.topla)kopyala(V.aile.filter(f=>S.sev[f.k]<f.sev.length).map(f=>[f.k,S.
 else if(d.gor){gor=d.gor;ustCiz();$('ust').scrollTop=0}
 else if(d.mal){mal=d.mal==='1';depoCiz()}
 else if(d.sev){const[k,n]=d.sev.split(':');is({is:'seviye',k,sev:+n}).then(cek)}
-else if(d.yap){const k=d.yap,s=S.sev[k],v=Object.fromEntries(A[k].sev[s].esya.map(([n])=>[n,var_(n)]));await is({is:'seviye',k,sev:s+1,dus:1});await cek();tost(`${ad(k,s)} yapıldı`,A[k].sev[s].esya.length?['Harcanan malzemeler depodan düşüldü.']:[],'tamam',()=>is({is:'geri',k,sev:s,var:v,sitede:!!S.site}).then(cek))}
+else if(d.yap){const k=d.yap,s=S.sev[k],v=Object.fromEntries(A[k].sev[s].esya.map(([n])=>[n,var_(n)]));await is({is:'seviye',k,sev:s+1,dus:1});await cek();tost(`${ad(k,s)} yapıldı`,A[k].sev[s].esya.length?['Harcanan malzemeler depodan düşüldü.']:[],'tamam',()=>is({is:'geri',k,sev:s,var:v}).then(cek))}
 else if(d.sec||b.id==='secbtn')sec();
 else if(b.id==='site')is({is:'site'});
 else if(d.ogeri)is({is:'okuma_geri'}).then(cek);

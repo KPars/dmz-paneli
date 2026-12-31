@@ -10,8 +10,8 @@ Modern Warfare 4 **DMZ** için Windows uygulaması. Deponun ekran görüntüsün
 ## Kullanım
 
 1. [DMZ.Paneli.exe](https://github.com/KPars/dmz-paneli/raw/indir/DMZ.Paneli.exe) dosyasını indir ve aç. Kurulum gerekmez.
-2. "Tüm yükseltmeler" sekmesinde kendi seviyelerini seç.
-3. Oyunda depoyu aç, ekran görüntüsü al (`Win + Shift + S`, `Win + Print Screen` ya da `Win + Alt + Print Screen`). Panel görüntüyü kendisi yakalar. Resmi pencereye sürükleyebilir ya da `Ctrl + V` ile yapıştırabilirsin.
+2. Oyunda 3D Printer ekranındaki yükseltme listesini aç ve ekran görüntüsü al. Panel seviyelerini kendisi ayarlar. İstersen "Tüm yükseltmeler" sekmesinden elle de seçebilirsin.
+3. Depoyu aç, onun da görüntüsünü al (`Win + Shift + S`, `Win + Print Screen` ya da `Win + Alt + Print Screen`). Panel görüntüyü kendisi yakalar. Resmi pencereye sürükleyebilir ya da `Ctrl + V` ile yapıştırabilirsin.
 
 Exe imzasız olduğu için Windows ilk açılışta uyarabilir: **Ek bilgi → Yine de çalıştır**.
 
@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File derle.ps1
 | `panel.pyw` | Uygulamanın kendisi: pencere, ekran görüntüsü yakalama, kayıt |
 | `arayuz.html` | Arayüz |
 | `tanima.py`, `veri.npz` | Depo ekranını okuyan görüntü tanıma ve örnekleri |
-| `okuma.py` | Yükseltme ekranını Windows'un yazı tanımasıyla okur |
+| `okuma.py` | Yükseltme ekranını ve soldaki listeyi Windows'un yazı tanımasıyla okur |
 | `yukseltmeler.json` | Yükseltmelerin istediği malzemeler |
 | `veri_uret.py` | `veri.npz` dosyasını yeniden üretir |
 
